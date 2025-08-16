@@ -9,10 +9,16 @@ import {
   List
 } from 'lucide-react';
 import Button from '../components/Common/Button';
+import AuthModal from '../components/Auth/AuthModal';
+import { useAuth } from '../contexts/AuthContext';
+import TypewriterEffect from '../components/TypewriterEffect';
 
 const HomePage: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
+  const { isAuthenticated } = useAuth();
 
   const testimonials = [
     {
@@ -127,6 +133,8 @@ const HomePage: React.FC = () => {
     }
   ];
 
+
+
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % toolkits.length);
@@ -148,6 +156,25 @@ const HomePage: React.FC = () => {
     setTimeout(() => setIsPlaying(false), 3000);
   };
 
+  const handleAuthClick = (mode: 'login' | 'signup') => {
+    setAuthModalMode(mode);
+    setIsAuthModalOpen(true);
+  };
+
+  const handleListBusinessClick = () => {
+    console.log('List Your Business button clicked!');
+    if (isAuthenticated) {
+      // User is logged in, redirect to business listing page
+      console.log('Redirecting to business listing page...');
+      // Here you would typically navigate to the business listing page
+    } else {
+      // User is not logged in, show auth modal
+      console.log('Opening authentication modal...');
+      setAuthModalMode('login');
+      setIsAuthModalOpen(true);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900">
       {/* Hero Section */}
@@ -162,16 +189,23 @@ const HomePage: React.FC = () => {
           >
             <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
               Grow Your Business with{' '}
-              <span className="bg-gradient-to-r from-blue-600 to-green-500 bg-clip-text text-transparent">
-                AI-Powered SEO
-              </span>
+              <TypewriterEffect 
+                words={['AI-Powered SEO', 'Smart Analytics', 'Growth Marketing', 'Digital Success']}
+                className="text-4xl md:text-6xl font-bold"
+                speed={80}
+                delay={3000}
+              />
             </h1>
             <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">
               Drive more traffic, generate quality leads, and boost your online visibility with our comprehensive SEO and growth platform designed for modern businesses.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12" id="get-started">
-              <Button size="lg" className="w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12 max-w-2xl mx-auto" id="get-started">
+              <Button 
+                size="lg" 
+                className="w-full sm:w-auto text-base sm:text-lg px-8 py-4"
+                onClick={handleListBusinessClick}
+              >
                 <List className="mr-2 w-5 h-5" />
                 List Your Business
                 <ArrowRight className="ml-2 w-5 h-5" />
@@ -179,7 +213,7 @@ const HomePage: React.FC = () => {
               <Button 
                 variant="outline" 
                 size="lg" 
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto text-base sm:text-lg px-8 py-4"
                 onClick={handleDemoClick}
               >
                 <PlayCircle className="mr-2 w-5 h-5" />
@@ -188,19 +222,19 @@ const HomePage: React.FC = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-2xl mx-auto">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 max-w-3xl mx-auto">
               {stats.map((stat, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className="text-center"
+                  className="text-center p-4 bg-white/50 dark:bg-gray-800/50 rounded-xl backdrop-blur-sm"
                 >
-                  <div className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
+                  <div className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-1">
                     {stat.value}
                   </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">
+                  <div className="text-xs md:text-sm text-gray-600 dark:text-gray-400">
                     {stat.label}
                   </div>
                 </motion.div>
@@ -397,33 +431,26 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-primary-600 to-success-500">
-        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-              Ready to Grow Your Business?
-            </h2>
-            <p className="text-xl text-primary-100 mb-8">
-              Join thousands of businesses already using GrowthSEO to boost their online presence
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="secondary" size="lg">
-                Get Started Free
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-              <Button variant="outline" size="lg" className="border-white text-white hover:bg-white hover:text-primary-600">
-                <PlayCircle className="mr-2 w-5 h-5" />
-                Schedule Demo
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+
+
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        initialMode={authModalMode}
+      />
+
+      {/* Floating Action Button for Mobile */}
+      <motion.button
+        initial={{ opacity: 0, scale: 0 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 1, duration: 0.3 }}
+        className="fixed bottom-6 right-6 z-40 md:hidden bg-gradient-to-r from-blue-600 to-green-500 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-110"
+        onClick={() => handleAuthClick('signup')}
+        aria-label="Get Started"
+      >
+        <ArrowRight className="w-6 h-6" />
+      </motion.button>
     </div>
   );
 };

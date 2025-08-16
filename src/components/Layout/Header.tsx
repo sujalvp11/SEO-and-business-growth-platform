@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BarChart3, Moon, Sun, Menu, X } from 'lucide-react';
+import { BarChart3, Moon, Sun, Menu, X, LogIn, UserPlus, LogOut, User } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useAuth } from '../../contexts/AuthContext';
+import AuthModal from '../Auth/AuthModal';
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
   const { theme, toggleTheme } = useTheme();
+  const { isAuthenticated, user, logout } = useAuth();
 
   const navigation = [
     { name: 'Home', href: '/' },
@@ -14,6 +19,16 @@ const Header: React.FC = () => {
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
+  };
+
+  const handleAuthClick = (mode: 'login' | 'signup') => {
+    setAuthModalMode(mode);
+    setIsAuthModalOpen(true);
+  };
+
+  const handleLogout = () => {
+    logout();
+    setIsMenuOpen(false);
   };
 
   return (
@@ -58,13 +73,37 @@ const Header: React.FC = () => {
               )}
             </button>
 
-            {/* Primary CTA */}
-            <a
-              href="#get-started"
-              className="hidden sm:block bg-gradient-to-r from-primary-600 to-success-500 hover:from-primary-700 hover:to-success-600 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
-            >
-              Get Started
-            </a>
+            {/* Auth Buttons */}
+            {isAuthenticated ? (
+              <div className="flex items-center space-x-3">
+                <div className="hidden sm:flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
+                  <User className="w-4 h-4" />
+                  <span>Welcome, {user?.firstName}</span>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="p-2 rounded-lg bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-800 transition-colors duration-200"
+                  aria-label="Logout"
+                >
+                  <LogOut className="w-5 h-5" />
+                </button>
+              </div>
+            ) : (
+              <div className="hidden sm:flex items-center space-x-3">
+                <button
+                  onClick={() => handleAuthClick('login')}
+                  className="px-4 py-2 text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-200 font-medium"
+                >
+                  Sign In
+                </button>
+                <button
+                  onClick={() => handleAuthClick('signup')}
+                  className="bg-gradient-to-r from-primary-600 to-success-500 hover:from-primary-700 hover:to-success-600 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                >
+                  Get Started
+                </button>
+              </div>
+            )}
 
             {/* Mobile menu button */}
             <button
@@ -103,19 +142,54 @@ const Header: React.FC = () => {
                   </Link>
                 ))}
                 <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-                  <a
-                    href="#get-started"
-                    className="block mx-4 mt-2 bg-gradient-to-r from-primary-600 to-success-500 hover:from-primary-700 hover:to-success-600 text-white px-6 py-2 rounded-lg font-medium text-center transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Get Started
-                  </a>
+                  {isAuthenticated ? (
+                    <div className="px-4 space-y-2">
+                      <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
+                        <User className="w-4 h-4" />
+                        <span>Welcome, {user?.firstName}</span>
+                      </div>
+                      <button
+                        onClick={handleLogout}
+                        className="w-full bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-800 px-6 py-2 rounded-lg font-medium text-center transition-all duration-200"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="px-4 space-y-2">
+                      <button
+                        onClick={() => {
+                          handleAuthClick('login');
+                          setIsMenuOpen(false);
+                        }}
+                        className="w-full text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 px-6 py-2 rounded-lg font-medium text-center transition-all duration-200"
+                      >
+                        Sign In
+                      </button>
+                      <button
+                        onClick={() => {
+                          handleAuthClick('signup');
+                          setIsMenuOpen(false);
+                        }}
+                        className="w-full bg-gradient-to-r from-primary-600 to-success-500 hover:from-primary-700 hover:to-success-600 text-white px-6 py-2 rounded-lg font-medium text-center transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                      >
+                        Get Started
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
+
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        initialMode={authModalMode}
+      />
     </header>
   );
 };

@@ -3,8 +3,9 @@ import { Routes, Route } from 'react-router-dom'
 import { ThemeProvider } from './contexts/ThemeContext'
 import { AuthProvider } from './contexts/AuthContext'
 import Header from './components/Layout/Header'
-import Footer from './components/Layout/Footer'
 import HomePage from './pages/HomePage'
+import BusinessListingPage from './pages/BusinessListingPage'
+import DashboardPage from './pages/DashboardPage'
 import './App.css'
 
 function App() {
@@ -15,10 +16,12 @@ function App() {
           <Header />
           <main>
             <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/list-business" element={<BusinessListingPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="*" element={<HomePage />} />
             </Routes>
           </main>
-          <Footer />
         </div>
       </AuthProvider>
     </ThemeProvider>

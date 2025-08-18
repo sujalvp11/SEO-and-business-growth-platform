@@ -30,7 +30,8 @@ A modern, responsive landing page for GrowthSEO built with React, TypeScript, Ta
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd growthseo
+   cd Exploriza
+   
    ```
 
 2. **Install dependencies**
